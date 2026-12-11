@@ -1,0 +1,14 @@
+# Site 2 only sets its own values. The pipeline itself lives in ci-templates.
+include:
+  - project: "canario-project/ci-templates"
+    ref: v1.1            # fixed template version, change to a newer tag one site at a time
+    file: "/canario-web-pipeline.yml"
+
+variables:
+  SITE_NAME: "site2"
+  CONTAINER_PORT: "8000"
+  STAGE_PORT: "9002"
+  PROD_PORT: "8002"
+  EXPECTED_TEXT: "Lucki"
+  UNLEASH_URL: "$CI_API_V4_URL/feature_flags/unleash/$CI_PROJECT_ID"
+  # UNLEASH_INSTANCE_ID is a project CI/CD variable (Settings > CI/CD > Variables)

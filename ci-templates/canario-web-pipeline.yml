@@ -1,0 +1,103 @@
+# Shared pipeline for every Canario customer site.
+# Lives in canario-project/ci-templates and is included by each site repo.
+#
+# Each site repo must define:
+#   SITE_NAME       short name, used for the stack names (for example "site1")
+#   CONTAINER_PORT  the port the app listens on inside the container
+#   STAGE_PORT      public port for staging
+#   PROD_PORT       public port for production
+#   EXPECTED_TEXT   text that must be on the front page, or the test fails
+# and contain a stack.yml in the repo root. The CSS rules are set here, in the lint job.
+#
+# Group CI/CD variables (Settings > CI/CD > Variables on canario-project):
+#   REGISTRY_DEPLOY_USER, REGISTRY_DEPLOY_TOKEN  group deploy token with read_registry,
+#   so Swarm can still pull the image later, for example when a worker fails.
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"   # merge request: lint, build, test only
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH          # main: the full pipeline
+
+stages: [lint, build, test, staging, production]
+
+variables:
+  IMAGE: "$CI_REGISTRY_IMAGE"
+  TAG: "v$CI_PIPELINE_IID"                 # pipeline number: v1, v2, v3 ...
+  MANAGER_IP: "<MANAGER_IP>"               # canario-manager, set to your own manager
+  SWARM_MANAGER: "ssh://ubuntu@$MANAGER_IP"
+
+default:
+  tags: [canario]                          # only the canario runner on moriavm picks these up
+
+# Catches invalid CSS. A valid but wrong value, such as 26rem instead of 2.6rem, still passes.
+lint:
+  stage: lint
+  script:
+    # The CSS rules live here, not in each site, so every site is checked the same way.
+    # stylelint is installed in /tools, outside the repo. The repo is mounted
+    # read-only so the job cannot change it.
+    - docker run --rm -v "$PWD":/src:ro -w /src node:20-alpine sh -c
+      "mkdir /tools && cd /tools && npm init -y >/dev/null && npm install --silent stylelint stylelint-config-standard && echo '{\"extends\":\"stylelint-config-standard\"}' > canario-rules.json && cd /src && /tools/node_modules/.bin/stylelint --config /tools/canario-rules.json --config-basedir /tools '**/*.css'"
+
+build:
+  stage: build
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build -t "$IMAGE:$TAG" .
+    - docker push "$IMAGE:$TAG"
+
+# Start a throwaway container on the runner, check it, and always remove it.
+test:
+  stage: test
+  script:
+    - docker run -d --name "test-$CI_JOB_ID" -p "127.0.0.1::$CONTAINER_PORT" "$IMAGE:$TAG"
+    - PORT=$(docker port "test-$CI_JOB_ID" "$CONTAINER_PORT/tcp" | head -n1 | cut -d ':' -f 2)
+    - for i in $(seq 1 10); do curl -fsS "http://127.0.0.1:$PORT/" -o page.html && break; sleep 2; done
+    - grep -q "$EXPECTED_TEXT" page.html
+  after_script:
+    - docker rm -f "test-$CI_JOB_ID" || true
+
+.deploy:
+  script:
+    - echo "$REGISTRY_DEPLOY_TOKEN" | docker login -u "$REGISTRY_DEPLOY_USER" --password-stdin "$CI_REGISTRY"
+    # --detach=false waits until Swarm has replaced every replica, and fails if the update fails.
+    - docker stack deploy --detach=false --with-registry-auth -c stack.yml "$STACK_NAME"
+    # Then check the page from outside, through the routing mesh.
+    - for i in $(seq 1 18); do curl -fsS "http://$MANAGER_IP:$PUBLISH_PORT/" -o deployed.html && break; sleep 5; done
+    - grep -q "$EXPECTED_TEXT" deployed.html
+
+# Automatic, but only from main.
+deploy_staging:
+  extends: .deploy
+  stage: staging
+  variables:
+    DOCKER_HOST: "$SWARM_MANAGER"
+    STACK_NAME: "$SITE_NAME-staging"
+    PUBLISH_PORT: "$STAGE_PORT"
+    APP_ENV: "staging"
+    REPLICAS: "1"
+  environment:
+    name: staging
+    url: "http://$MANAGER_IP:$STAGE_PORT"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# Manual button, only from main, same image as staging.
+# Rollback: Deploy > Environments > production > Rollback reruns this job
+# from an older pipeline, with that pipeline's older tag.
+deploy_prod:
+  extends: .deploy
+  stage: production
+  variables:
+    DOCKER_HOST: "$SWARM_MANAGER"
+    STACK_NAME: "$SITE_NAME-production"
+    PUBLISH_PORT: "$PROD_PORT"
+    APP_ENV: "production"
+    REPLICAS: "2"
+    UPDATE_ORDER: "stop-first"   # two replicas: one keeps serving while the other is updated
+  environment:
+    name: production
+    url: "http://$MANAGER_IP:$PROD_PORT"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual

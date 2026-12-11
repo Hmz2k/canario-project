@@ -1,0 +1,120 @@
+:root {
+  --bg: #000;
+  --fg: #fff;
+  --muted: #888;
+}
+
+body {
+  margin: 0;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+}
+
+.photo {
+  position: relative;
+  max-width: 28rem;
+  width: 100%;
+  margin: 0;
+  border: 6px solid var(--fg);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  filter: grayscale(100%);
+}
+
+/* Text on top of the photo, only shown when the tour_dates flag is on */
+.photo figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 3rem 1rem 1.5rem;
+  background: linear-gradient(transparent, rgb(0 0 0 / 70%));
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 2.6rem;
+  font-weight: bold;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 80%);
+}
+
+.photo figcaption span {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+}
+
+.tour,
+.merch {
+  border: 2px solid var(--fg);
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  font-family: Arial, sans-serif;
+}
+
+.tour h2,
+.merch h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.tour ul {
+  padding: 0;
+  list-style: none;
+}
+
+.tour li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.items {
+  display: flex;
+  gap: 1rem;
+}
+
+.item {
+  flex: 1;
+  border: 1px solid var(--muted);
+  padding: 1rem;
+  text-align: center;
+}
+
+.item p {
+  margin: 0 0 0.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: bold;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.button:hover {
+  background: var(--muted);
+}

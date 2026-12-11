@@ -1,0 +1,38 @@
+# One stack file for both staging and production.
+# The deploy job in the shared pipeline fills in the ${...} values.
+services:
+  web:
+    image: "${IMAGE}:${TAG}"
+    environment:
+      APP_ENV: "${APP_ENV}"
+      APP_VERSION: "${TAG}"
+      UNLEASH_URL: "${UNLEASH_URL}"
+      UNLEASH_INSTANCE_ID: "${UNLEASH_INSTANCE_ID}"
+    ports:
+      - "${PUBLISH_PORT}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    deploy:
+      replicas: ${REPLICAS}
+      placement:
+        constraints: [node.role == worker]   # only on the workers, never the manager
+        max_replicas_per_node: 1             # the two replicas never share a worker
+      restart_policy:
+        condition: any                       # restart the container whenever it stops
+      update_config:
+        parallelism: 1
+        order: ${UPDATE_ORDER:-start-first}  # staging start-first, production stop-first
+        monitor: 30s                         # watch the new container this long
+        failure_action: rollback             # unhealthy new version: Swarm goes back by itself
+      rollback_config:
+        order: ${UPDATE_ORDER:-start-first}  # same order when rolling back
+
+networks:
+  default:
+    driver: overlay
+    driver_opts:
+      com.docker.network.driver.mtu: "1400"

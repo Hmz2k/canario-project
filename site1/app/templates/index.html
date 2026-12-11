@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eminem</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
+</head>
+<body>
+  <header class="hero">
+    {% if has_photo %}
+    <figure class="photo">
+      <img src="/static/artist.jpg" alt="Eminem">
+      <figcaption>Eminem <span>World tour - Autumn 2026</span></figcaption>
+    </figure>
+    {% endif %}
+  </header>
+
+  <main>
+    {% if show_tour %}
+    <section class="tour">
+      <h2>World tour</h2>
+      <ul>
+        <li><span>20 November, Oslo</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+        <li><span>23 November, Stockholm</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+        <li><span>26 November, Berlin</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+        <li><span>29 November, London</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if show_merch %}
+    <section class="merch">
+      <h2>Merch</h2>
+      <div class="items">
+        <div class="item"><p>Hoodie</p><p>59$</p><a class="button" href="#">Buy</a></div>
+        <div class="item"><p>T-shirt</p><p>34$</p><a class="button" href="#">Buy</a></div>
+        <div class="item"><p>Cap</p><p>24$</p><a class="button" href="#">Buy</a></div>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+</body>
+</html>

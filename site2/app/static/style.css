@@ -1,0 +1,135 @@
+/* Colours taken from the album art: deep forest, warm sunlight,
+   the red jacket and the flamingo pink. */
+:root {
+  --bg: #16241e;
+  --panel: #1f3329;
+  --fg: #f6ecd2;
+  --muted: #9fb59a;
+  --accent: #c8372d;
+  --gold: #e8b44c;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  background: linear-gradient(180deg, #2b3d33 0%, var(--bg) 60%);
+  color: var(--fg);
+  min-height: 100vh;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3rem;
+  justify-content: center;
+  align-items: center;
+  padding: 4rem 2rem;
+}
+
+.photo {
+  position: relative;
+  max-width: 28rem;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 6px solid var(--gold);
+  border-radius: 8px;
+  box-shadow: 0 0 40px rgb(232 180 76 / 35%);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+}
+
+/* Artist name and tour on top of the photo, always shown */
+.photo figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 3rem 1rem 1.5rem;
+  background: linear-gradient(transparent, rgb(22 36 30 / 85%));
+  font-size: 2.6rem;
+  font-weight: bold;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 80%);
+}
+
+.photo figcaption span {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--gold);
+  font-size: 1rem;
+  font-weight: normal;
+  letter-spacing: 0.05em;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 2rem 3rem;
+}
+
+.tour,
+.merch {
+  background: var(--panel);
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.tour h2,
+.merch h2 {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.tour ul {
+  padding: 0;
+  list-style: none;
+}
+
+.tour li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.75rem 0;
+}
+
+.items {
+  display: flex;
+  gap: 1rem;
+}
+
+.item {
+  flex: 1;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  padding: 1rem;
+  text-align: center;
+}
+
+.item p {
+  margin: 0 0 0.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.3rem 0.9rem;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--fg);
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.button:hover {
+  background: var(--gold);
+  color: var(--bg);
+}

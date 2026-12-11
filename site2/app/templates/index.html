@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lucki</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
+</head>
+<body>
+  <header class="hero">
+    {% if has_photo %}
+    <figure class="photo">
+      <img src="/static/artist.jpg" alt="Lucki">
+      <figcaption>Lucki <span>World tour - Spring 2027</span></figcaption>
+    </figure>
+    {% endif %}
+  </header>
+
+  <main>
+    {% if show_tour %}
+    <section class="tour">
+      <h2>World tour</h2>
+      <ul>
+        <li><span>4 April, Oslo</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+        <li><span>8 April, Berlin</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+        <li><span>12 April, Paris</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+        <li><span>17 April, Sydney</span>{% if show_tickets %} <a class="button" href="#">Tickets</a>{% endif %}</li>
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if show_merch %}
+    <section class="merch">
+      <h2>Merch</h2>
+      <div class="items">
+        <div class="item"><p>Hoodie</p><p>59$</p><a class="button" href="#">Buy</a></div>
+        <div class="item"><p>T-shirt</p><p>34$</p><a class="button" href="#">Buy</a></div>
+        <div class="item"><p>Cap</p><p>24$</p><a class="button" href="#">Buy</a></div>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+</body>
+</html>

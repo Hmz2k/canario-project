@@ -1,0 +1,14 @@
+# Site 1 only sets its own values. The pipeline itself lives in ci-templates.
+include:
+  - project: "canario-project/ci-templates"
+    ref: v1.1            
+    file: "/canario-web-pipeline.yml"
+
+variables:
+  SITE_NAME: "site1"
+  CONTAINER_PORT: "8000"
+  STAGE_PORT: "9001"
+  PROD_PORT: "8001"
+  EXPECTED_TEXT: "Eminem"
+  UNLEASH_URL: "$CI_API_V4_URL/feature_flags/unleash/$CI_PROJECT_ID"
+  
